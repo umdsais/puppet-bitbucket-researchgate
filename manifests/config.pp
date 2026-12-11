@@ -103,9 +103,11 @@ class bitbucket::config (
   }
 
   -> file { "${bitbucket::homedir}/${moved}bitbucket.properties":
-    content => template('bitbucket/bitbucket.properties.erb'),
-    mode    => '0640',
-    require => [
+    content   => template('bitbucket/bitbucket.properties.erb'),
+    mode      => '0640',
+    # Holds jdbc.password and other secrets; keep them out of logs and reports.
+    show_diff => false,
+    require   => [
       Class['bitbucket::install'],
       File[$bitbucket::webappdir],
       File[$bitbucket::homedir]
