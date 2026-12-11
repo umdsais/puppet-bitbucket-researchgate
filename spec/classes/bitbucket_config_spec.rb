@@ -65,6 +65,28 @@ describe 'bitbucket' do
             end
           end
 
+          context 'bitbucket 9.4.26' do
+            let(:params) do
+              { version: '9.4.26' }
+            end
+
+            it do
+              is_expected.to contain_file('/home/bitbucket/shared/bitbucket.properties')
+                .with_replace(true).with_mode('0640').with_show_diff(false)
+            end
+          end
+
+          context 'bitbucket 10.2.11' do
+            let(:params) do
+              { version: '10.2.11' }
+            end
+
+            it do
+              is_expected.to contain_file('/home/bitbucket/shared/bitbucket.properties')
+                .with_replace(false).with_mode('0600').with_show_diff(false)
+            end
+          end
+
           context 'bitbucket 3.8.1 with additional bitbucket.properties values' do
             let(:params) do
               {

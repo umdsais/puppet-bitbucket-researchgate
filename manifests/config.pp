@@ -26,6 +26,21 @@ class bitbucket::config (
   Integer $tomcat_port                  = $bitbucket::tomcat_port,
   Optional[Hash] $config_properties     = $bitbucket::config_properties,
 ) {
+  # Bitbucket 10.x secures jdbc.password at startup: it replaces the value in
+  # bitbucket.properties with {ATL_SECURED}, moves the secret to its own
+  # storage and sets the file to 0600. Rewriting the file with the plain
+  # template on every run would restart Bitbucket every run and put the
+  # password back on disk, so on 10.x Puppet only creates the file and then
+  # leaves it to Bitbucket. Later changes to these settings on an existing
+  # host must be made in the file by hand.
+  if versioncmp($version, '10.0') >= 0 {
+    $properties_replace = false
+    $properties_mode    = '0600'
+  } else {
+    $properties_replace = true
+    $properties_mode    = '0640'
+  }
+
   # Atlassian changed where files are installed from ver 3.2.0
   # See issue #16 for more detail
   if versioncmp($version, '3.2.0') > 0 {
@@ -104,7 +119,8 @@ class bitbucket::config (
 
   -> file { "${bitbucket::homedir}/${moved}bitbucket.properties":
     content   => template('bitbucket/bitbucket.properties.erb'),
-    mode      => '0640',
+    replace   => $properties_replace,
+    mode      => $properties_mode,
     # Holds jdbc.password and other secrets; keep them out of logs and reports.
     show_diff => false,
     require   => [
